@@ -1653,6 +1653,9 @@ func (n *Node) assistantSend(ctx context.Context, id, cwd, launcher, text string
 			if mcpSchemaStale && st.AwaitingFirstMessage && p.agent == "codex" && p.cx != nil && p.alive() {
 				_, mcpSchemaStale = n.codexAssistantResumeSource(id, nil)
 			}
+			if mcpSchemaStale && n.keepUnpersistedTraexCatalog(ctx, p, id) {
+				mcpSchemaStale = false
+			}
 		}
 	}
 	// Pin only a process this send can actually retain. A restart for tools, permissions, instructions, categories or recovery must

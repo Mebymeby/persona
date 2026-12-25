@@ -32,3 +32,19 @@ func (n *Node) launchCatalog(ctx context.Context, id, cwd, set string, guest, cl
 		}
 	})
 }
+
+// keepUnpersistedTraexCatalog preserves a live traex assistant process whose rollout
+// file has not yet been written on disk (traex only persists its rollout on turn 1, so
+// stopping it before turn 1 causes thread/resume to fail with -32600). It refreshes the
+// process's catalog snapshot in place instead of forcing a restart.
+func (n *Node) keepUnpersistedTraexCatalog(ctx context.Context, p *assistantProc, id string) bool {
+	if p == nil || p.agent != traexAgent || !p.alive() || n.traexPath(id) != "" {
+		return false
+	}
+	if digest := n.launchCatalog(ctx, p.id, p.cwd, p.toolSet, p.guest, false); digest != "" {
+		p.mu.Lock()
+		p.catalogDigest = digest
+		p.mu.Unlock()
+	}
+	return true
+}
